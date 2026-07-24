@@ -5,23 +5,32 @@ This project demonstrates the design and implementation of a 4-floor enterprise 
 
 The infrastructure connects 12 distinct departmental zones across four floors using a full **OSPF Area 0 dynamic routing core**, **Layer 3 Switch Virtual Interfaces (SVIs)**, **Centralized DHCP Relay Services**, **Serial WAN Links**, **Port-Security Enforcement**, **Wireless Access Points**, and a dedicated **Server Room Infrastructure**.
 
--------------------------+
-                      |   CENTRAL SERVER ROOM   |
-                      |  DHCP | DNS | HTTP | Mail|
-                      +------------+------------+
-                                   |
-                                   | VLAN 120
-+-------------------+                  v                  +-------------------+
-|  FIRST FLOOR L3   |<=>[ ]<=>|  THIRD FLOOR L3   |
-|   VLANs 10 - 60   |   OSPF Core      |   OSPF Core      |  VLANs 70 - 120   |
-+-------------------+   (Area 0)       |   (Area 0)       +-------------------+
-||                            |                            ||
-|| Access / Trunk             |                            || Access / Trunk
-v                             v                            v
-+-------------------+                                     +-------------------+
-|  SECOND FLOOR L3  |<===================================>|  FOURTH FLOOR L3   |
-|   VLANs 10 - 60   |              WAN Links              |  VLANs 70 - 120   |
-+-------------------+                                     +-------------------+
+```mermaid
+flowchart TD
+    %% Nodes Definition
+    SR["<b>CENTRAL SERVER ROOM</b><br/>DHCP | DNS | HTTP | Mail<br/>(VLAN 120)"]
+    F1["<b>FIRST FLOOR L3</b><br/>VLANs 10 - 60"]
+    F2["<b>SECOND FLOOR L3</b><br/>VLANs 10 - 60"]
+    F3["<b>THIRD FLOOR L3</b><br/>VLANs 70 - 120"]
+    F4["<b>FOURTH FLOOR L3</b><br/>VLANs 70 - 120"]
+
+    %% Server Room Link
+    SR -->|VLAN 120 Routing| F1
+    SR -->|VLAN 120 Routing| F3
+
+    %% Core Links
+    F1 <-->|OSPF Core Area 0| F3
+    F1 <-->|Access / Trunk| F2
+    F3 <-->|Access / Trunk| F4
+    F2 <-->|WAN Links| F4
+
+    %% Styling
+    style SR fill:#1f2937,stroke:#3b82f6,stroke-width:2px,color:#fff
+    style F1 fill:#111827,stroke:#10b981,stroke-width:2px,color:#fff
+    style F2 fill:#111827,stroke:#10b981,stroke-width:2px,color:#fff
+    style F3 fill:#111827,stroke:#f59e0b,stroke-width:2px,color:#fff
+    style F4 fill:#111827,stroke:#f59e0b,stroke-width:2px,color:#fff
+```
 
 
 ### Technical Highlights:
